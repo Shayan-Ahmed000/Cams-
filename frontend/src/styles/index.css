@@ -1,0 +1,247 @@
+@import './design-tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  font-family: var(--cams-font-body);
+  background: var(--cams-bg-deep);
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--cams-text-primary);
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(16,185,129,.13), transparent 34%),
+    radial-gradient(ellipse at 88% 18%, rgba(245,158,11,.09), transparent 30%),
+    linear-gradient(145deg, #090D16 0%, #0B1220 48%, #090D16 100%);
+  background-attachment: fixed;
+  font-family: var(--cams-font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  min-height: 100vh;
+  isolation: isolate;
+}
+
+::selection {
+  color: #fff;
+  background: rgba(16,185,129,.38);
+}
+
+.glass,
+.cams-glass {
+  background: linear-gradient(145deg, rgba(20,31,51,.82), rgba(10,17,31,.78));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 1rem;
+  box-shadow: 0 12px 36px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.035);
+  transition: border-color .3s ease, background .3s ease, box-shadow .3s ease, transform .3s ease;
+}
+
+.glass:hover,
+.cams-glass:hover {
+  background: linear-gradient(145deg, rgba(20,38,57,.9), rgba(12,22,37,.86));
+  border-color: rgba(16,185,129,.3);
+  box-shadow: 0 16px 42px rgba(0,0,0,.28), 0 0 22px rgba(16,185,129,.08);
+}
+
+.btn-shine,
+.cams-btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-shine::after,
+.cams-btn-primary::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.25), transparent);
+  transform: skewX(-18deg);
+  transition: left .65s ease;
+}
+
+.btn-shine:hover::after,
+.cams-btn-primary:hover::after {
+  left: 140%;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 180ms;
+  transition-timing-function: ease;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(16,185,129,.85);
+  outline-offset: 3px;
+}
+
+input,
+select,
+textarea {
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: rgba(16,185,129,.65);
+  box-shadow: 0 0 0 3px rgba(16,185,129,.1);
+}
+
+img {
+  max-width: 100%;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0F172A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #475569, #334155);
+  border: 1px solid #0F172A;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #10B981;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    content: '';
+    position: fixed;
+    inset: -30%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 25% 35%, rgba(16,185,129,.055), transparent 28%),
+      radial-gradient(circle at 75% 65%, rgba(245,158,11,.045), transparent 25%);
+    animation: cams-ambient-drift 18s ease-in-out infinite alternate;
+  }
+
+  .glass,
+  .cams-glass {
+    animation: cams-soft-enter .55s ease both;
+  }
+
+  @keyframes cams-ambient-drift {
+    from { transform: translate3d(-1%, -1%, 0) scale(1); }
+    to { transform: translate3d(1%, 1%, 0) scale(1.06); }
+  }
+
+  @keyframes cams-soft-enter {
+    from { opacity: .82; }
+    to { opacity: 1; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Dashboard glossy interface */
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-sidebar {
+    box-shadow: 12px 0 45px rgba(0,0,0,.22), inset -1px 0 rgba(16,185,129,.08);
+    animation: dashboard-sidebar-enter .65s ease both;
+  }
+  .dashboard-brand > div:first-child {
+    box-shadow: 0 0 22px rgba(16,185,129,.28);
+    transition: transform .3s ease, box-shadow .3s ease;
+  }
+  .dashboard-brand:hover > div:first-child {
+    transform: rotate(-5deg) scale(1.06);
+    box-shadow: 0 0 30px rgba(16,185,129,.42);
+  }
+  .dashboard-nav-link {
+    position: relative;
+    overflow: hidden;
+    transition: transform .22s ease, background .22s ease, color .22s ease, box-shadow .22s ease;
+  }
+  .dashboard-nav-link:hover {
+    transform: translateX(4px);
+    box-shadow: inset 2px 0 rgba(16,185,129,.55);
+  }
+  .dashboard-nav-active {
+    box-shadow: inset 2px 0 #10B981, 0 0 18px rgba(16,185,129,.09);
+  }
+  .dashboard-nav-active::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.07), transparent);
+    transform: translateX(-110%);
+    animation: dashboard-link-shine 3.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .dashboard-topbar {
+    backdrop-filter: blur(16px);
+    box-shadow: 0 8px 28px rgba(0,0,0,.12);
+  }
+  .dashboard-content {
+    animation: dashboard-content-enter .5s ease both;
+  }
+  .dashboard-sidebar-footer button {
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+  }
+  .dashboard-sidebar-footer button:hover {
+    transform: translateX(3px);
+  }
+  @keyframes dashboard-sidebar-enter {
+    from { opacity: .7; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes dashboard-content-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes dashboard-link-shine {
+    0%, 65% { transform: translateX(-110%); }
+    100% { transform: translateX(110%); }
+  }
+}

@@ -1,0 +1,42 @@
+# ---- secrets (never commit) ----
+.env
+.env.*
+!.env.example
+!.env.production.example
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.production.example
+*.pem
+*.key
+
+# ---- Python ----
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---- Node / Vite ----
+node_modules/
+dist/
+build/
+.vite/
+npm-debug.log*
+
+# ---- backups, logs, OS/editor junk ----
+*.bak
+*.backup
+*.trial_bak
+*.orig
+*.rej
+*.swp
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: Secret hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No real .env files / backups / DB dumps committed
+        shell: bash
+        run: |
+          set -euo pipefail
+          bad=$(git ls-files | grep -E '(^|/)\.env($|\.)|\.bak$|\.db$|\.log$' | grep -vE '\.env(\.production)?\.example$' || true)
+          if [ -n "$bad" ]; then echo "Forbidden files are tracked:"; echo "$bad"; exit 1; fi
+          echo "OK: only *.example env files are tracked"
+
+  backend:
+    name: Backend (pyflakes + pytest on MySQL 8)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_root_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+    env:
+      PYTHONPATH: .
+      TESTING: "1"                       # test-suite marker (Settings.TESTING); conftest sets it too
+      TEST_MYSQL_HOST: 127.0.0.1         # conftest.py maps TEST_MYSQL_* onto MYSQL_* before the app loads
+      TEST_MYSQL_PORT: "3306"
+      TEST_MYSQL_USER: root              # needs CREATE/DROP DATABASE: the suite rebuilds `cams_test` every run
+      TEST_MYSQL_PASSWORD: ci_root_password
+      TEST_MYSQL_DATABASE: cams_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements.lock
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements.lock
+      - name: Lint (pyflakes, must report nothing)
+        run: python -m pyflakes app scripts tests ../database/migrations ../package_final.py
+      - name: Tests (exit code is pytest's own - nothing is piped into tail/head)
+        run: |
+          set -euo pipefail
+          pytest --tb=short -ra 2>&1 | tee pytest-report.txt
+
+  frontend:
+    name: Frontend (vitest + vite build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

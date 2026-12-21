@@ -1,0 +1,8 @@
+# CAMS backend - development / CI tools on top of the pinned runtime set.
+#   pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==9.2.0
+pyflakes==4.1.0
+fakeredis==2.41.0
+httpx==0.29.0
+httpx2==2.18.1

@@ -1,0 +1,1 @@
+$r=$PSScriptRoot; $b=Join-Path $r "backend"; $f=Join-Path $r "frontend"; $a=Join-Path $b "venv\Scripts\Activate.ps1"; Start-Process powershell -ArgumentList "-NoExit","-Command","cd '$b'; if (Test-Path '$a') { . '$a' }; python run.py"; Start-Process powershell -ArgumentList "-NoExit","-Command","cd '$f'; npm run dev -- --port 5174 --strictPort"

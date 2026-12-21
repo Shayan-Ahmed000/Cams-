@@ -1,0 +1,172 @@
+/**
+ * CAMS Glossy Sports Design System
+ * Inspired by floodlight night matches, Moin Khan Academy & CricHeroes
+ * Theme: Deep Floodlight Slate + Turf Emerald + Championship Gold
+ */
+
+:root {
+  /* ---------- Core Palette (Dark / Floodlight) ---------- */
+  --cams-bg-deep: #090D16;
+  --cams-bg-slate: #0F172A;
+  --cams-bg-card: rgba(15, 23, 42, 0.75);
+  --cams-bg-card-hover: rgba(15, 23, 42, 0.9);
+
+  --cams-turf: #10B981;
+  --cams-turf-dark: #059669;
+  --cams-turf-glow: rgba(16, 185, 129, 0.35);
+
+  --cams-gold: #F59E0B;
+  --cams-gold-dark: #D97706;
+  --cams-gold-glow: rgba(245, 158, 11, 0.35);
+
+  --cams-text-primary: #F8FAFC;
+  --cams-text-secondary: #94A3B8;
+  --cams-text-muted: #64748B;
+
+  --cams-border: rgba(148, 163, 184, 0.15);
+  --cams-border-highlight: rgba(255, 255, 255, 0.08);
+
+  --cams-danger: #EF4444;
+  --cams-warning: #F59E0B;
+  --cams-success: #10B981;
+  --cams-info: #3B82F6;
+
+  /* ---------- Light Mode Overrides ---------- */
+  --cams-light-bg: #F1F5F9;
+  --cams-light-card: #FFFFFF;
+  --cams-light-text: #0F172A;
+  --cams-light-border: #E2E8F0;
+
+  /* ---------- Typography ---------- */
+  --cams-font-display: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cams-font-body: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cams-font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* ---------- Radii & Shadows ---------- */
+  --cams-radius-sm: 0.375rem;
+  --cams-radius-md: 0.75rem;
+  --cams-radius-lg: 1rem;
+  --cams-radius-xl: 1.25rem;
+
+  --cams-shadow-card: 0 4px 24px rgba(0, 0, 0, 0.35);
+  --cams-shadow-glow-turf: 0 0 20px var(--cams-turf-glow);
+  --cams-shadow-glow-gold: 0 0 20px var(--cams-gold-glow);
+
+  /* ---------- Transitions ---------- */
+  --cams-transition-fast: 150ms ease;
+  --cams-transition-base: 250ms ease;
+  --cams-transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ---------- Glassmorphic Card Utility ---------- */
+.cams-glass {
+  background: var(--cams-bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--cams-border-highlight);
+  border-radius: var(--cams-radius-lg);
+  box-shadow: var(--cams-shadow-card);
+}
+
+.cams-glass:hover {
+  background: var(--cams-bg-card-hover);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+/* ---------- Glossy Primary Button ---------- */
+.cams-btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--cams-turf) 0%, var(--cams-turf-dark) 100%);
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--cams-radius-md);
+  padding: 0.625rem 1.25rem;
+  cursor: pointer;
+  transition: transform var(--cams-transition-fast), box-shadow var(--cams-transition-base);
+}
+
+.cams-btn-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  transition: left 0.5s ease;
+}
+
+.cams-btn-primary:hover::after {
+  left: 120%;
+}
+
+.cams-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--cams-shadow-glow-turf);
+}
+
+.cams-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Gold Accent Button ---------- */
+.cams-btn-gold {
+  background: linear-gradient(135deg, var(--cams-gold) 0%, var(--cams-gold-dark) 100%);
+  color: #0F172A;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--cams-radius-md);
+  padding: 0.625rem 1.25rem;
+  cursor: pointer;
+  transition: transform var(--cams-transition-fast), box-shadow var(--cams-transition-base);
+}
+
+.cams-btn-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--cams-shadow-glow-gold);
+}
+
+/* ---------- Status Badges ---------- */
+.cams-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.cams-badge-success { background: rgba(16, 185, 129, 0.15); color: #34D399; }
+.cams-badge-warning { background: rgba(245, 158, 11, 0.15); color: #FBBF24; }
+.cams-badge-danger  { background: rgba(239, 68, 68, 0.15); color: #F87171; }
+.cams-badge-info    { background: rgba(59, 130, 246, 0.15); color: #60A5FA; }
+.cams-badge-neutral { background: rgba(148, 163, 184, 0.15); color: #94A3B8; }
+
+/* ---------- Empty State ---------- */
+.cams-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  color: var(--cams-text-muted);
+  text-align: center;
+}
+
+.cams-empty-state svg {
+  width: 4rem;
+  height: 4rem;
+  margin-bottom: 1rem;
+  opacity: 0.4;
+}
