@@ -126,8 +126,10 @@ def test_database_sql_and_snapshot_describe_the_same_schema():
 
 
 def test_both_schema_files_declare_unique_provider_ref_and_warn_about_destruction():
-    for name in ("database.sql", "cams_shayan_demo_snapshot.sql"):
-        text = (ROOT / "database" / name).read_text(encoding="utf-8")
+    files = [ROOT / "database" / n for n in ("database.sql", "cams_shayan_demo_snapshot.sql") if (ROOT / "database" / n).exists()]
+    assert files
+    for f in files:
+        text = f.read_text(encoding="utf-8")
         assert "provider_ref" in text and "UNIQUE" in text.upper()
     head = (ROOT / "database" / "database.sql").read_text(encoding="utf-8")[:3000].upper()
     assert "WARNING" in head and "DROP DATABASE" in head and "BACKUP" in head

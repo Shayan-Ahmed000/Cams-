@@ -41,6 +41,8 @@ os.environ["ENSURE_DEMO_ACCOUNTS"] = "false"
 os.environ["RATE_LIMIT_ENABLED"] = "false"   # test-suite logs in hundreds of times from one IP; test_round5 turns it on explicitly
 
 SNAPSHOT = BACKEND.parent / "database" / "cams_shayan_demo_snapshot.sql"
+if not SNAPSHOT.exists():
+    SNAPSHOT = BACKEND.parent / "database" / "database.sql"
 PASSWORD = "Password@123"
 
 from app.core.config import get_settings  # noqa: E402
