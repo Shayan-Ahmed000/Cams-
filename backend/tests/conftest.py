@@ -89,16 +89,15 @@ def _build_test_database():
         if re.match(r"(?is)^\s*(USE|CREATE\s+DATABASE)\b", stmt):
             continue
         cur.execute(stmt)
-    if SNAPSHOT.name == "database.sql":
-        cur.execute("""INSERT IGNORE INTO academies (academy_id, name, primary_email, primary_phone)
-        VALUES (1, 'CAMS Academy', 'admin@cams.local', '03000000000')""")
-        cur.execute("""INSERT IGNORE INTO branches (branch_id, academy_id, name, code, address_line1, area, is_active)
-        VALUES
-            (1, 1, 'Main Branch', 'MAIN', 'Main Road', 'Karachi', 1),
-            (2, 1, 'Gulshan Branch', 'GUL', 'Main Road', 'Karachi', 1),
-            (3, 1, 'Nazimabad Branch', 'NAZ', 'Main Road', 'Karachi', 1)""")
-        cur.execute("""INSERT IGNORE INTO users (user_id, email, password_hash, full_name, role, branch_id, is_active)
-        VALUES (1, 'admin@cams.local', 'test-hash', 'Admin User', 'OWNER', 1, 1)""")
+    cur.execute("""INSERT IGNORE INTO academies (academy_id, name, primary_email, primary_phone)
+    VALUES (1, 'CAMS Academy', 'admin@cams.local', '03000000000')""")
+    cur.execute("""INSERT IGNORE INTO branches (branch_id, academy_id, name, code, address_line1, area, is_active)
+    VALUES
+        (1, 1, 'Main Branch', 'MAIN', 'Main Road', 'Karachi', 1),
+        (2, 1, 'Gulshan Branch', 'GUL', 'Main Road', 'Karachi', 1),
+        (3, 1, 'Nazimabad Branch', 'NAZ', 'Main Road', 'Karachi', 1)""")
+    cur.execute("""INSERT IGNORE INTO users (user_id, email, password_hash, full_name, role, branch_id, is_active)
+    VALUES (1, 'admin@cams.local', 'test-hash', 'Admin User', 'OWNER', 1, 1)""")
     cur.close()
     conn.close()
 

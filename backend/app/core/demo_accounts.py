@@ -44,7 +44,23 @@ def ensure_demo_accounts() -> dict:
             execute_write(
                 "INSERT INTO users (email, password_hash, full_name, phone, role, branch_id, is_email_verified, is_active) "
                 "VALUES (%s, %s, %s, %s, %s, %s, TRUE, TRUE)",
-                (email, pw, name, phone, role, branch_id),
+                (
+                    email,
+                    pw,
+                    name,
+                    phone,
+                    role,
+                    branch_id
+                    if branch_id is None
+                    or execute_query(
+                        "SELECT branch_id FROM branches WHERE branch_id = %s",
+                        (branch_id,),
+                        fetch_one=True,
+                    )
+                    else (
+                        (execute_query("SELECT branch_id FROM branches ORDER BY branch_id ASC LIMIT 1", fetch_one=True) or {}).get("branch_id")
+                    ),
+                ),
             )
             created.append(email)
 
