@@ -9,7 +9,7 @@ from conftest import GULSHAN, ACCOUNTANT
 from test_finance import _assign
 
 API = "/api/v1"
-TODAY = datetime.(date.today() + timedelta(days=1))
+TODAY = datetime.date.today() + datetime.timedelta(days=1)
 
 
 def _db():
