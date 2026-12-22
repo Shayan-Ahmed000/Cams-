@@ -195,7 +195,7 @@ def test_lock_hint_needs_the_correct_password_and_a_locked_account_never_logs_in
 
 
 def test_google_only_account_gets_the_uniform_401(client, unique_email):
-    from app.core.database import execute_write
+    from app.core.database import execute_query, execute_write
     email = _verified_user(client, unique_email, "enum-goog")
     orig = execute_query("SELECT password_hash FROM users WHERE email = %s", (email,), fetch_one=True)
     try:
