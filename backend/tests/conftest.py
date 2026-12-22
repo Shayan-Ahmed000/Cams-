@@ -98,8 +98,6 @@ def _build_test_database():
     _run_sql_file(SNAPSHOT, SNAPSHOT.name)
     if SNAPSHOT.name == "database.sql" and SAMPLE_DATA.exists():
         _run_sql_file(SAMPLE_DATA, SAMPLE_DATA.name)
-    cur.execute("SHOW COLUMNS FROM users")
-    print("CI users columns:", [r[0] for r in cur.fetchall()])
     cur.execute("""INSERT IGNORE INTO academies (academy_id, name, primary_email, primary_phone)
     VALUES (1, 'CAMS Academy', 'admin@cams.local', '03000000000')""")
     cur.execute("""INSERT IGNORE INTO branches (branch_id, academy_id, name, code, address_line1, area, is_active)
@@ -110,8 +108,13 @@ def _build_test_database():
     cur.execute("""INSERT IGNORE INTO users (user_id, email, password_hash, full_name, role, branch_id, is_active)
     VALUES (1, 'admin@cams.local', 'test-hash', 'Admin User', 'OWNER', 1, 1)""")
     if SNAPSHOT.name == "database.sql":
-        cur.execute("""INSERT IGNORE INTO players (player_id, branch_id, full_name, phone, is_active)
-        VALUES (1, 1, 'Demo Player', '03001234567', 1)""")
+        cur.execute(
+            """INSERT IGNORE INTO players (player_id, user_id, branch_id, date_of_birth, admission_date, status)
+            SELECT 1, u.user_id, 1, '2008-01-01', CURDATE(), 'ACTIVE'
+            FROM users u
+            WHERE u.email = 'player.ahmed@email.com'
+            LIMIT 1"""
+        )
         cur.execute("""INSERT IGNORE INTO payments (payment_id, player_fee_id, player_id, amount, payment_method, payment_status, transaction_ref, paid_at)
         VALUES (9001, NULL, 1, 2500.00, 'COD', 'PENDING', 'COD-CI-9001', NULL)""")
         cur.execute("""INSERT IGNORE INTO equipment_orders (order_id, player_id, branch_id, order_status, payment_status, total_amount, payment_method, payment_id, notes)
