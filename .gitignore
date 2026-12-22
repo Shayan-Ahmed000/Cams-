@@ -40,3 +40,7 @@ npm-debug.log*
 Thumbs.db
 .idea/
 .vscode/
+
+# Local DB snapshots and demo credentials
+database/cams_shayan_demo_snapshot.sql
+docs/DEMO_CREDENTIALS.md
