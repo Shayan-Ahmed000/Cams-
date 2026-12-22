@@ -85,16 +85,21 @@ def _build_test_database():
     cur.execute(f"CREATE DATABASE `{TEST_DB}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
     cur.execute(f"USE `{TEST_DB}`")
 
-    for stmt in _statements(SNAPSHOT.read_text(encoding="utf-8")):
-        # skip the USE/CREATE DATABASE lines a dump may contain: we stay in the test DB
-        if re.match(r"(?is)^\s*(USE|CREATE\s+DATABASE)\b", stmt):
-            continue
-        cur.execute(stmt)
-    if SNAPSHOT.name == "database.sql" and SAMPLE_DATA.exists():
-        for stmt in _statements(SAMPLE_DATA.read_text(encoding="utf-8")):
+    def _run_sql_file(path, label):
+        for idx, stmt in enumerate(_statements(path.read_text(encoding="utf-8")), 1):
             if re.match(r"(?is)^\s*(USE|CREATE\s+DATABASE)\b", stmt):
                 continue
-            cur.execute(stmt)
+            try:
+                cur.execute(stmt)
+            except Exception as exc:
+                snippet = " ".join(stmt.split())[:300]
+                raise RuntimeError(f"{label} statement #{idx} failed: {exc}\nSQL: {snippet}") from exc
+
+    _run_sql_file(SNAPSHOT, SNAPSHOT.name)
+    if SNAPSHOT.name == "database.sql" and SAMPLE_DATA.exists():
+        _run_sql_file(SAMPLE_DATA, SAMPLE_DATA.name)
+    cur.execute("SHOW COLUMNS FROM users")
+    print("CI users columns:", [r[0] for r in cur.fetchall()])
     cur.execute("""INSERT IGNORE INTO academies (academy_id, name, primary_email, primary_phone)
     VALUES (1, 'CAMS Academy', 'admin@cams.local', '03000000000')""")
     cur.execute("""INSERT IGNORE INTO branches (branch_id, academy_id, name, code, address_line1, area, is_active)
