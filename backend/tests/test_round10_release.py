@@ -172,11 +172,14 @@ def test_unverified_account_hint_needs_the_correct_password(client, unique_email
 def test_deactivated_account_hint_needs_the_correct_password(client, unique_email):
     from app.core.database import execute_write
     email = _verified_user(client, unique_email, "enum-off")
-    execute_write("UPDATE users SET is_active = FALSE WHERE email = %s", (email,))
-    bad = _login(client, email, "Wrong-pass9")
-    assert bad.status_code == 401 and bad.json() == UNIFORM
-    good = _login(client, email, "Abcdef12")
-    assert good.status_code == 403 and "deactivated" in good.json()["detail"].lower()
+    try:
+        execute_write("UPDATE users SET is_active = FALSE WHERE email = %s", (email,))
+        bad = _login(client, email, "Wrong-pass9")
+        assert bad.status_code == 401 and bad.json() == UNIFORM
+        good = _login(client, email, "Abcdef12")
+        assert good.status_code == 403 and "deactivated" in good.json()["detail"].lower()
+    finally:
+        execute_write("UPDATE users SET is_active = TRUE WHERE email = %s", (email,))
 
 
 def test_lock_hint_needs_the_correct_password_and_a_locked_account_never_logs_in(client, unique_email):
@@ -194,9 +197,14 @@ def test_lock_hint_needs_the_correct_password_and_a_locked_account_never_logs_in
 def test_google_only_account_gets_the_uniform_401(client, unique_email):
     from app.core.database import execute_write
     email = _verified_user(client, unique_email, "enum-goog")
-    execute_write("UPDATE users SET password_hash = NULL WHERE email = %s", (email,))
-    r = _login(client, email, "Abcdef12")
-    assert r.status_code == 401 and r.json() == UNIFORM
+    orig = execute_query("SELECT password_hash FROM users WHERE email = %s", (email,), fetch_one=True)
+    try:
+        execute_write("UPDATE users SET password_hash = NULL WHERE email = %s", (email,))
+        r = _login(client, email, "Abcdef12")
+        assert r.status_code == 401 and r.json() == UNIFORM
+    finally:
+        if orig and orig.get("password_hash"):
+            execute_write("UPDATE users SET password_hash = %s WHERE email = %s", (orig["password_hash"], email))
 
 
 def test_failed_logins_still_count_towards_the_lockout(client, unique_email):
