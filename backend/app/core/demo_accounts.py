@@ -34,6 +34,31 @@ DEMO_EMAILS_TO_RESET = [
 ] + [u[0] for u in EXTRA_DEMO_USERS]
 
 
+def _infer_demo_role_and_branch(email: str, branches: list[int]) -> tuple[str, int | None]:
+    first_branch = branches[0] if branches else None
+    if email.startswith("owner@"):
+        return "OWNER", None
+    if email.startswith("manager.dha@"):
+        return "BRANCH_MANAGER", 2 if 2 in branches else first_branch
+    if email.startswith("manager.nnz@") or email.startswith("manager.nazimabad@"):
+        return "BRANCH_MANAGER", 3 if 3 in branches else first_branch
+    if email.startswith("manager."):
+        return "BRANCH_MANAGER", 1 if 1 in branches else first_branch
+    if email.startswith("coach.hamza@"):
+        return "COACH", 2 if 2 in branches else first_branch
+    if email.startswith("coach.saad@"):
+        return "COACH", 3 if 3 in branches else first_branch
+    if email.startswith("coach."):
+        return "COACH", 1 if 1 in branches else first_branch
+    if email.startswith("accounts.dha@"):
+        return "ACCOUNTANT", 2 if 2 in branches else first_branch
+    if email.startswith("accounts."):
+        return "ACCOUNTANT", 1 if 1 in branches else first_branch
+    if email.startswith("parent."):
+        return "PARENT", None
+    return "PLAYER", first_branch
+
+
 def ensure_demo_accounts() -> dict:
     created, reset = [], []
     pw = hash_password(DEMO_PASSWORD)
@@ -118,7 +143,20 @@ def ensure_demo_accounts() -> dict:
                     (adeel_parent_id, adeel_player["player_id"]),
                 )
 
+    branch_rows = execute_query("SELECT branch_id FROM branches ORDER BY branch_id ASC") or []
+    branch_ids = [r["branch_id"] for r in branch_rows if r.get("branch_id") is not None]
+
     for email in DEMO_EMAILS_TO_RESET:
+        existing = execute_query("SELECT user_id FROM users WHERE email = %s", (email,), fetch_one=True)
+        if not existing:
+            role, branch_id = _infer_demo_role_and_branch(email, branch_ids)
+            full_name = email.split("@")[0].replace(".", " ").title()
+            execute_write(
+                "INSERT IGNORE INTO users (email, password_hash, full_name, phone, role, branch_id, is_email_verified, is_active) "
+                "VALUES (%s, %s, %s, %s, %s, %s, TRUE, TRUE)",
+                (email, pw, full_name, "03000000000", role, branch_id),
+            )
+            created.append(email)
         n = execute_write(
             "UPDATE users SET password_hash = %s, is_email_verified = TRUE, is_active = TRUE, "
             "failed_login_count = 0, locked_until = NULL WHERE email = %s",
