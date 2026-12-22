@@ -83,6 +83,12 @@ def _build_test_database():
     cur.execute(f"DROP DATABASE IF EXISTS `{TEST_DB}`")
     cur.execute(f"CREATE DATABASE `{TEST_DB}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
     cur.execute(f"USE `{TEST_DB}`")
+    if SNAPSHOT.name == "database.sql":
+        cur.execute("""INSERT IGNORE INTO branches (branch_id, name, code, city, address, is_active)
+        VALUES (1, 'Main Branch', 'MAIN', 'Karachi', 'Default Branch', 1)""")
+        cur.execute("""INSERT IGNORE INTO users (user_id, email, password_hash, full_name, role, branch_id, is_active)
+        VALUES (1, 'admin@cams.local', 'test-hash', 'Admin User', 'ADMIN', 1, 1)""")
+
     for stmt in _statements(SNAPSHOT.read_text(encoding="utf-8")):
         # skip the USE/CREATE DATABASE lines a dump may contain: we stay in the test DB
         if re.match(r"(?is)^\s*(USE|CREATE\s+DATABASE)\b", stmt):
