@@ -11,7 +11,7 @@ def match(client, auth):
     h = auth(GULSHAN)
     r = client.post(f"{API}/matches", headers=h, json={
         "branch_id": 1, "team1_id": 1, "team2_id": 2, "format": "T20",
-        "match_date": str(datetime.date.today())})
+        "match_date": str(datetime.date.today() + datetime.timedelta(days=1))})
     assert r.status_code == 201, r.text
     m = r.json()
     mid = m.get("match_id") or m["match"]["match_id"]
