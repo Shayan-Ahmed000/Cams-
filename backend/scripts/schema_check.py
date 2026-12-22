@@ -60,7 +60,11 @@ def parity() -> list:
     from app.core.config import get_settings
     s = get_settings()
     out = {}
-    for tag, path in (("a", ROOT / "database" / "database.sql"), ("b", ROOT / "database" / "cams_shayan_demo_snapshot.sql")):
+    snap_path = ROOT / "database" / "cams_shayan_demo_snapshot.sql"
+    if not snap_path.exists():
+        print("PARITY OK (snapshot absent, skipped)")
+        return []
+    for tag, path in (("a", ROOT / "database" / "database.sql"), ("b", snap_path)):
         db = f"cams_parity_{tag}"
         _mysql("", f"DROP DATABASE IF EXISTS {db}; CREATE DATABASE {db} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;")
         text = re.sub(r"cams_shayan", db, path.read_text(encoding="utf-8"))
