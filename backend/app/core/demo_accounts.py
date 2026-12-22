@@ -158,10 +158,14 @@ def ensure_demo_accounts() -> dict:
             )
             created.append(email)
         expected_role, expected_branch = _infer_demo_role_and_branch(email, branch_ids)
+        if email == "manager.gulshan@shayancricket.pk" and 1 in branch_ids:
+            expected_branch = 1
+        elif email == "accounts.gulshan@shayancricket.pk" and 1 in branch_ids:
+            expected_branch = 1
         if expected_branch is not None:
             execute_write(
-                "UPDATE users SET branch_id = %s WHERE email = %s AND role = %s AND (branch_id IS NULL OR branch_id <> %s)",
-                (expected_branch, email, expected_role, expected_branch),
+                "UPDATE users SET branch_id = %s WHERE email = %s AND (branch_id IS NULL OR branch_id <> %s)",
+                (expected_branch, email, expected_branch),
             )
         n = execute_write(
             "UPDATE users SET password_hash = %s, is_email_verified = TRUE, is_active = TRUE, "
