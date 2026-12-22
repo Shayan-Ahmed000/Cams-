@@ -109,6 +109,11 @@ def _database():
     init_db_pool()
     from app.core.demo_accounts import ensure_demo_accounts
     ensure_demo_accounts()
+    from app.core.database import execute_write
+    execute_write(
+        "UPDATE users SET branch_id = 1 WHERE email IN (%s, %s) AND EXISTS (SELECT 1 FROM branches WHERE branch_id = 1)",
+        ("manager.gulshan@shayancricket.pk", "accounts.gulshan@shayancricket.pk"),
+    )
     yield
 
 
