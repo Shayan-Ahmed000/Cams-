@@ -41,6 +41,7 @@ os.environ["ENSURE_DEMO_ACCOUNTS"] = "false"
 os.environ["RATE_LIMIT_ENABLED"] = "false"   # test-suite logs in hundreds of times from one IP; test_round5 turns it on explicitly
 
 SNAPSHOT = BACKEND.parent / "database" / "cams_shayan_demo_snapshot.sql"
+SAMPLE_DATA = BACKEND.parent / "database" / "sample_data.sql"
 if not SNAPSHOT.exists():
     SNAPSHOT = BACKEND.parent / "database" / "database.sql"
 PASSWORD = "Password@123"
@@ -89,6 +90,11 @@ def _build_test_database():
         if re.match(r"(?is)^\s*(USE|CREATE\s+DATABASE)\b", stmt):
             continue
         cur.execute(stmt)
+    if SNAPSHOT.name == "database.sql" and SAMPLE_DATA.exists():
+        for stmt in _statements(SAMPLE_DATA.read_text(encoding="utf-8")):
+            if re.match(r"(?is)^\s*(USE|CREATE\s+DATABASE)\b", stmt):
+                continue
+            cur.execute(stmt)
     cur.execute("""INSERT IGNORE INTO academies (academy_id, name, primary_email, primary_phone)
     VALUES (1, 'CAMS Academy', 'admin@cams.local', '03000000000')""")
     cur.execute("""INSERT IGNORE INTO branches (branch_id, academy_id, name, code, address_line1, area, is_active)
