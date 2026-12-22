@@ -80,8 +80,11 @@ def test_wicket_by_non_player_of_this_ball_rejected(client, match):
     other = client.get(f"{API}/teams/1/roster", headers=match["h"]).json()
     other = other if isinstance(other, list) else other.get("players", other.get("items", []))
     outsider = next((p["player_id"] for p in other if p["player_id"] not in match["bat"]), None)
-    if outsider is None:
-        pytest.skip("roster too small")
+    if outsider is None:   # small seed data: take any player of the branch who is not at the crease
+        everyone = client.get(f"{API}/players", headers=match["h"], params={"page_size": 100}).json()
+        everyone = everyone.get("items", everyone) if isinstance(everyone, dict) else everyone
+        outsider = next((p["player_id"] for p in everyone if p["player_id"] not in match["bat"]), None)
+    assert outsider is not None, "seed data has no player outside the batting pair"
     before = _balls_in_db(match["id"])
     r = _post(client, match, is_wicket=True, wicket_type="RUN_OUT", dismissed_player_id=outsider)
     assert 400 <= r.status_code < 500

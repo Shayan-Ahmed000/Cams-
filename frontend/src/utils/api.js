@@ -1,4 +1,4 @@
-import axios from 'axios'
+﻿import axios from 'axios'
 
 import { isCookieMode, getCsrf, setCsrf, setSessionHint, tokenStore, clearSession } from './authSession'
 
@@ -62,7 +62,7 @@ api.interceptors.response.use(
         return api(original)
       } catch {
         clearSession()
-        window.location.href = '/login'
+        if (!['/login', '/register'].includes(window.location.pathname)) { window.location.href = '/login' }
       }
     }
     return Promise.reject(error)
@@ -199,3 +199,4 @@ export const notificationsApi = {
   markRead: (id) => api.patch(`/notifications/${id}/read`),
   markAllRead: () => api.post('/notifications/read-all'),
 }
+
