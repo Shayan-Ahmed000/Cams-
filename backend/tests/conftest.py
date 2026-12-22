@@ -104,6 +104,13 @@ def _build_test_database():
         (3, 1, 'Nazimabad Branch', 'NAZ', 'Main Road', 'Karachi', 1)""")
     cur.execute("""INSERT IGNORE INTO users (user_id, email, password_hash, full_name, role, branch_id, is_active)
     VALUES (1, 'admin@cams.local', 'test-hash', 'Admin User', 'OWNER', 1, 1)""")
+    if SNAPSHOT.name == "database.sql":
+        cur.execute("""INSERT IGNORE INTO players (player_id, branch_id, full_name, phone, is_active)
+        VALUES (1, 1, 'Demo Player', '03001234567', 1)""")
+        cur.execute("""INSERT IGNORE INTO payments (payment_id, player_fee_id, player_id, amount, payment_method, payment_status, transaction_ref, paid_at)
+        VALUES (9001, NULL, 1, 2500.00, 'COD', 'PENDING', 'COD-CI-9001', NULL)""")
+        cur.execute("""INSERT IGNORE INTO equipment_orders (order_id, player_id, branch_id, order_status, payment_status, total_amount, payment_method, payment_id, notes)
+        VALUES (9001, 1, 1, 'PENDING', 'PENDING', 2500.00, 'COD', 9001, 'CI COD seed order')""")
     cur.close()
     conn.close()
 
