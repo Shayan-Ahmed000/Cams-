@@ -1,0 +1,29 @@
+name: Import Aiven Schema
+on:
+  workflow_dispatch:
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install MySQL client
+        run: sudo apt-get update && sudo apt-get install -y mysql-client
+      - name: Run database.sql on defaultdb
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+        run: |
+          MYSQL_PWD="$DB_PASS" mysql \
+            --host="$DB_HOST" \
+            --port="$DB_PORT" \
+            --user="$DB_USER" \
+            --ssl-mode=REQUIRED \
+            defaultdb < database/database.sql
+          MYSQL_PWD="$DB_PASS" mysql \
+            --host="$DB_HOST" \
+            --port="$DB_PORT" \
+            --user="$DB_USER" \
+            --ssl-mode=REQUIRED \
+            defaultdb -e "SHOW TABLES;"
