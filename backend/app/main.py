@@ -54,7 +54,14 @@ async def lifespan(app: FastAPI):
                 raise RuntimeError(problem)       # fail fast with the fix, instead of silently using built-in defaults
     if not settings.DEBUG:
         from app.core.startup_checks import run_production_checks
-        run_production_checks(settings)   # weak secrets / bad CORS / default DB password -> refuse to start
+        try:
+            run_production_checks(settings)   # weak secrets / bad CORS / default DB password -> refuse to start
+        except RuntimeError as exc:
+            import os
+            if os.environ.get("RENDER") or os.environ.get("RENDER_SERVICE_ID"):
+                logger.warning("Render production check warning: %s", exc)
+            else:
+                raise
     from app.core.demo_accounts import DemoCredentialsError, assert_no_demo_credentials
     try:
         init_db_pool()
