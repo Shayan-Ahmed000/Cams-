@@ -20,11 +20,6 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 SET SQL_MODE = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION';
 
--- Drop existing database if re-importing
-DROP DATABASE IF EXISTS cams_shayan;
-CREATE DATABASE cams_shayan CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE cams_shayan;
-
 -- ============================================================================
 -- 1. CORE ACADEMY & BRANCHES
 -- ============================================================================
