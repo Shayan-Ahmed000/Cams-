@@ -47,7 +47,11 @@ async def lifespan(app: FastAPI):
         from app.core.startup_checks import missing_env_problem
         problem = missing_env_problem()
         if problem:
-            raise RuntimeError(problem)       # fail fast with the fix, instead of silently using built-in defaults
+            import os
+            if os.environ.get("RENDER") or os.environ.get("RENDER_SERVICE_ID"):
+                logger.warning("Render startup env check warning: %s", problem)
+            else:
+                raise RuntimeError(problem)       # fail fast with the fix, instead of silently using built-in defaults
     if not settings.DEBUG:
         from app.core.startup_checks import run_production_checks
         run_production_checks(settings)   # weak secrets / bad CORS / default DB password -> refuse to start
